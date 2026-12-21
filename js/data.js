@@ -86,6 +86,8 @@ async function refreshAll(city) {
   catch (e) { res.errors.push('Météo et air : ' + e.message); res.omAt = sameCity ? old.omAt : null; }
   try { res.atmo = await fetchAtmo(city); res.atmoAt = res.atmo ? Date.now() : null; }
   catch (e) { res.atmoAt = sameCity ? old.atmoAt : null; } // Atmo est facultatif : pas d'alerte
+  try { res.tide = window.TIDE ? await TIDE.fetchTide(city) : null; }
+  catch (e) { res.tide = sameCity ? old.tide : null; } // marée facultative
   if (res.days) saveCache(res);
   return res;
 }

@@ -114,12 +114,55 @@ function ciel(el, D) {
   };
   const card = (k, o) => `<div class="rd"><div class="k">${k}</div><div class="val">${esc(o.txt)}</div>${sc(o.lv, 5)}<p>${esc(o.sub)}</p></div>`;
   const [a0, p0] = rd(0), [a1, p1] = rd(1);
-  el.innerHTML = `<div class="top"><div><div class="city">${esc(D.city.nom)} · ${longDate(C.days[0].date)}</div><div class="temp">${n(x.tmax)}°</div><div class="cond">${k[1]} · vent ${x.vent} km/h, rafales ${x.rafale} km/h</div></div><div class="big">${svg(x.code, 'white')}</div></div>
+  el.innerHTML = `<div class="top"><div><div class="city">${esc(D.city.nom)} · ${longDate(C.days[0].date)}</div><div class="temp">${n(x.tmax)}°</div><div class="cond">${k[1]} · vent ${x.vent} km/h, rafales ${x.rafale} km/h</div></div>${tideBlock(D.tide)}<div class="big">${svg(x.code, 'white')}</div></div>
   <div class="strip">${slots}</div>
   <div class="reads">
    <div class="rg"><div class="rh">Aujourd'hui</div>${card('Qualité de l\'air', a0)}${card('Pollens', p0)}</div>
    <div class="rg"><div class="rh">Demain</div>${card('Qualité de l\'air', a1)}${card('Pollens', p1)}</div>
   </div>`;
+}
+
+
+// ---- Marée (style Ciel) : horloge dans le sens horaire, pleine mer en haut ----
+function tideBlock(T) {
+  if (!T || !T.h?.length) return '';
+  const now = Date.now();
+  const ext = T.ext;
+  const prev = [...ext].reverse().find(e => e.t <= now), next = ext.find(e => e.t > now);
+  if (!prev || !next) return '';
+  const nextPM = ext.find(e => e.t > now && e.k === 'PM'), nextBM = ext.find(e => e.t > now && e.k === 'BM');
+  const rising = next.k === 'PM';
+  const f = Math.max(0, Math.min(1, (now - prev.t) / (next.t - prev.t)));
+  // Sens horaire depuis le haut : pleine mer (0°) → descend à droite → basse mer (180°) → monte à gauche
+  const ang = (rising ? 180 + 180 * f : 180 * f) * Math.PI / 180;
+  const hx = 150 + 100 * Math.sin(ang), hy = 150 - 100 * Math.cos(ang);
+  const i = Math.max(0, Math.min(T.h.length - 1, Math.round((now - T.t0) / T.step)));
+  const range = Math.abs(next.h - prev.h) || 1;
+  const pct = Math.max(0, Math.min(1, ((T.h[i] ?? prev.h) - Math.min(prev.h, next.h)) / range));
+  const coef = Math.round(Math.abs(next.h - prev.h) / 6.1 * 100);
+  const hm = t => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', 'h');
+  const dayOf = t => { const d = new Date(t), td = new Date(); return d.toDateString() === td.toDateString() ? '' : 'demain '; };
+  const mins = Math.max(0, Math.round((next.t - now) / 60000));
+  const hours = Object.keys(T.sst).map(Number);
+  const hk = hours.reduce((b, k) => Math.abs(k - now) < Math.abs(b - now) ? k : b, hours[0]);
+  const sst = T.sst[hk];
+  const lvl = 268 - pct * 236;
+  const ticks = Array.from({ length: 12 }, (_, k) => { const r = k * Math.PI / 6; return `<line x1="${150 + 118 * Math.sin(r)}" y1="${150 - 118 * Math.cos(r)}" x2="${150 + 128 * Math.sin(r)}" y2="${150 - 128 * Math.cos(r)}"/>`; }).join('');
+  const clock = `<svg class="tclock" viewBox="-64 0 428 300" aria-hidden="true"><defs><clipPath id="tcc"><circle cx="150" cy="150" r="128"/></clipPath></defs>
+   <circle cx="150" cy="150" r="128" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.45)" stroke-width="2"/>
+   <rect x="0" y="${lvl}" width="300" height="300" fill="rgba(91,184,240,.38)" clip-path="url(#tcc)"/>
+   <g stroke="rgba(255,255,255,.55)" stroke-width="2">${ticks}</g>
+   <text x="150" y="46" text-anchor="middle" fill="#fff" font-size="20" font-weight="600">Pleine mer</text>
+   <text x="150" y="266" text-anchor="middle" fill="#fff" font-size="20" font-weight="600">Basse mer</text>
+   <text x="362" y="157" text-anchor="end" fill="#fff" font-size="21">descend</text>
+   <text x="-62" y="157" fill="#fff" font-size="21">monte</text>
+   <line x1="150" y1="150" x2="${hx}" y2="${hy}" stroke="#ffc83d" stroke-width="6" stroke-linecap="round"/><circle cx="150" cy="150" r="9" fill="#ffc83d"/></svg>`;
+  const stat = (k, v) => `<div class="ts"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  return `<div class="tide"><div class="rh">Marée · ${esc(T.port)}</div><div class="tin">${clock}<div class="tst">
+   <div class="tnow"><b>${rising ? 'Montante' : 'Descendante'}</b><span>${rising ? 'Pleine' : 'Basse'} mer dans ${Math.floor(mins / 60)}h${String(mins % 60).padStart(2, '0')}</span></div>
+   ${stat('Pleine mer', nextPM ? dayOf(nextPM.t) + hm(nextPM.t) : '–')}${stat('Basse mer', nextBM ? dayOf(nextBM.t) + hm(nextBM.t) : '–')}
+   ${stat('Coefficient', '≈ ' + coef)}${stat('Eau', sst != null ? String(Math.round(sst * 10) / 10).replace('.', ',') + ' °C' : '–')}
+  </div></div></div>`;
 }
 
 // ---- B : Tableau ----

@@ -198,3 +198,19 @@ footer.src{font-size:13px;line-height:1.4;opacity:.75;padding:28px 0 0;max-width
 #bgv.v-neige{background:var(--sky)}
 #bgv.v-neige video{mix-blend-mode:screen}
 #bgv.v-orage .veil{background:linear-gradient(180deg,rgba(8,16,24,0),rgba(8,16,24,.35))}
+
+/* marée (style Ciel) : dans l'en-tête, à droite de la température */
+.t-ciel .top{grid-template-columns:minmax(0,1fr) auto auto}
+.t-ciel .tide{align-self:center;background:rgba(10,20,30,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px 18px 14px}
+.t-ciel .tide .rh{margin-bottom:8px;font-size:18px}
+.t-ciel .tin{display:grid;grid-template-columns:200px 250px;gap:18px;align-items:center}
+.t-ciel .tclock{width:100%;height:auto;display:block}
+.t-ciel .tst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}
+.t-ciel .tnow{grid-column:1/-1}
+.t-ciel .tnow b{display:block;font-size:24px;font-weight:500}
+.t-ciel .tnow span{font-size:15px;opacity:.85}
+.t-ciel .ts{border-top:1px solid rgba(255,255,255,.3);padding-top:6px}
+.t-ciel .ts .k{font-size:14px;opacity:.85}
+.t-ciel .ts .v{font-size:22px;font-weight:500;white-space:nowrap}
+@media(max-width:1020px){.t-ciel .top{grid-template-columns:minmax(0,1fr) auto}.t-ciel .tide{grid-column:1/-1;grid-row:2;justify-self:start}}
+@media(max-width:560px){.t-ciel .tin{grid-template-columns:150px minmax(0,1fr)}}

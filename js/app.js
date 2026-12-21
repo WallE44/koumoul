@@ -22,7 +22,7 @@ function last7am(now = new Date()) {
 const bootSlot = last7am();
 
 function needsRefresh() {
-  return !data || !data.days || data.city?.insee !== settings.city.insee || (data.omAt || 0) < last7am();
+  return !data || !data.days || data.city?.insee !== settings.city.insee || (data.omAt || 0) < last7am() || !('tide' in data);
 }
 
 function status(msg, info) {
@@ -46,6 +46,7 @@ function render() {
     const hm = t => t ? new Date(t).toLocaleString('fr-FR', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '–';
     f.textContent = 'Sources : météo Open-Meteo (modèles Météo-France), qualité de l\'air et pollens Copernicus CAMS via Open-Meteo, mis à jour ' + hm(data.omAt) + '.' +
       (data.atmo ? ' Indices officiels : Atmo France et Air Breizh (licence ODbL).' : '') +
+      (data.tide && settings.theme === 'ciel' ? ' Marée : modèle Open-Meteo, horaires indicatifs (± 30 min), ne pas utiliser pour la navigation.' : '') +
       (v.classList.contains('has-vid') ? ' Vidéo : Pixabay.' : '');
     v.append(f);
   }
