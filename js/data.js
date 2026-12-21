@@ -58,7 +58,14 @@ async function fetchOpenMeteo(city) {
         pol: Object.fromEntries(POLLENS.map(p => [p, max(pick(ah[p + '_pollen'], aidx), 0)]))
       };
     }
-    return { date: d, periods };
+    // Heure par heure (thème Mobile) : qualité de l'air, pollens, pluie
+    const hours = Array.from({ length: 24 }, (_, hh) => {
+      const key = `${d}T${String(hh).padStart(2, '0')}:00`, i = h.time.indexOf(key), ai = ah.time.indexOf(key);
+      return { aqi: ai >= 0 && num(ah.european_aqi?.[ai]) ? ah.european_aqi[ai] : null,
+        pol: Object.fromEntries(POLLENS.map(p => [p, ai >= 0 && num(ah[p + '_pollen']?.[ai]) ? ah[p + '_pollen'][ai] : 0])),
+        pluie: i >= 0 && num(h.precipitation_probability?.[i]) ? h.precipitation_probability[i] : 0 };
+    });
+    return { date: d, periods, hours };
   });
 }
 

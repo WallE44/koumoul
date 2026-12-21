@@ -159,32 +159,64 @@ function tideBlock(T) {
   </div></div></div>`;
 }
 
-// ---- C : Cadran ----
+// ---- Mobile (ex-Cadran) : cadran 24 h, anneaux continus ----
 const COL = ['#2a323b', '#2fa84f', '#e3c800', '#f07d00', '#d92a1c', '#7d2380'];
+const RAIN = '#3d8fd1';
+const hdur = m => m < 60 ? m + ' min' : Math.floor(m / 60) + 'h' + String(m % 60).padStart(2, '0');
+function tideInfo(T) {
+  if (!T || !T.ext?.length) return null;
+  const now = Date.now(), ext = T.ext;
+  const prev = [...ext].reverse().find(e => e.t <= now), next = ext.find(e => e.t > now);
+  if (!prev || !next) return null;
+  const hm = t => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', 'h');
+  const when = t => (new Date(t).toDateString() === new Date().toDateString() ? '' : 'demain ') + hm(t);
+  const hours = Object.keys(T.sst || {}).map(Number);
+  const hk = hours.reduce((b, k) => Math.abs(k - now) < Math.abs(b - now) ? k : b, hours[0]);
+  const sst = hk != null ? T.sst[hk] : null;
+  const pm = ext.find(e => e.t > now && e.k === 'PM'), bm = ext.find(e => e.t > now && e.k === 'BM');
+  return { port: T.port, rising: next.k === 'PM', f: Math.max(0, Math.min(1, (now - prev.t) / (next.t - prev.t))),
+    mins: Math.max(0, Math.round((next.t - now) / 60000)), pm: pm ? when(pm.t) : '–', bm: bm ? when(bm.t) : '–',
+    coef: Math.round(Math.abs(next.h - prev.h) / 6.1 * 100), eau: sst != null ? String(Math.round(sst * 10) / 10).replace('.', ',') + ' °C' : '–' };
+}
 function cadran(el, D) {
-  const C = ctx(D), d0 = C.days[0], pk = curPk(), x = d0.periods[pk];
-  const risk = (di, p) => Math.max(aqiLv(C.days[di].periods[p].aqi), C.polMax(di, p));
-  const arc = (a0, a1, r) => { const p = a => [200 + r * Math.sin(a * Math.PI / 12), 200 - r * Math.cos(a * Math.PI / 12)]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${x0} ${y0}A${r} ${r} 0 ${a1 - a0 > 12 ? 1 : 0} 1 ${x1} ${y1}`; };
-  const seg = [[7, 13, 'matin'], [13, 19, 'aprem'], [19, 24, 'soir']];
-  const ring = `<svg class="ring" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="170" fill="none" stroke="#141a21" stroke-width="22"/>` +
-    seg.map(([a, b, p]) => `<path d="${arc(a + .15, b - .15, 170)}" fill="none" stroke="${COL[risk(0, p)]}" stroke-width="22" stroke-linecap="round" opacity="${p === pk ? 1 : .55}"/>`).join('') +
-    seg.map(([a, b, p]) => `<path d="${arc(a + .15, b - .15, 140)}" fill="none" stroke="#3d8fd1" stroke-width="6" stroke-linecap="round" opacity="${.15 + d0.periods[p].pluie / 140}"/>`).join('') +
-    `<circle id="hand" cx="200" cy="30" r="9" fill="#e8edf2" stroke="#07090d" stroke-width="4"/>` +
-    [0, 6, 12, 18].map(hh => { const a = hh * Math.PI / 12; return `<text x="${200 + 192 * Math.sin(a)}" y="${200 - 192 * Math.cos(a) + 5}" fill="#5c6874" font-size="14" text-anchor="middle" font-family="Jost">${hh}h</text>`; }).join('') + '</svg>';
-  const worst = Math.max(...PK.map(p => risk(0, p)));
-  const aq = C.aqiDay(0), pl = C.polDay(0), at = C.atmo(0);
-  const msg = worst <= 1 ? 'Rien à signaler, <b>journée calme</b> pour les allergies.' : worst === 2 ? '<b>Vigilance modérée</b> aujourd\'hui.' : '<b>Risque élevé</b> aujourd\'hui, limitez les sorties.';
-  el.innerHTML = `<div class="dial">${ring}<div class="mid"><div class="clock" id="clk"></div><div class="date">${longDate(d0.date)}</div><div class="now">${svg(x.code, 'night')}${n(x.tmax)}° · ${wx(x.code)[1].toLowerCase()}</div></div></div>
-  <div class="side"><h2>${esc(D.city.nom)}</h2><p class="alert">${msg}</p>
-   <div class="kv"><span class="dot l${aqiLv(aq)}"></span><span>Qualité de l'air</span><span class="s">${aqiLib(aq)}</span>
-   ${at.atmo?.code ? `<span class="dot l${ATMO_LV[at.atmo.code]}"></span><span>Air, indice officiel</span><span class="s">${ATMO_LIB[at.atmo.code]}</span>` : ''}
-   <span class="dot l${pl}"></span><span>Pollens${pl ? ' · ' + C.polTop(0)[0].toLowerCase() : ''}</span><span class="s">${pl ? LV[pl] : 'Hors saison'}</span>
-   ${at.pollens?.code ? `<span class="dot l${POLA_LV[at.pollens.code]}"></span><span>Pollens, indice officiel</span><span class="s">${POLA_LIB[at.pollens.code]}</span>` : ''}
-   <span class="dot" style="background:#3d8fd1;opacity:${.25 + x.pluie / 140}"></span><span>Pluie</span><span class="s">${x.pluie} %</span>
-   <span class="dot" style="background:#8b97a3"></span><span>Rafales</span><span class="s">${x.rafale} km/h</span></div>
-   <div class="next">${[1, 2].map(di => { const d = C.days[di], y = d.periods.aprem; return `<div class="nx"><div class="d">${dayShort(d.date, di)}</div><div class="row">${svg(y.code, 'night')}${n(y.tmax)}°</div><div class="bars">${PK.map(p => `<i style="background:${COL[risk(di, p)]}"></i>`).join('')}</div></div>`; }).join('')}</div>
-  </div>
-  <div class="legend"><span><span class="dot l1"></span>Calme</span><span><span class="dot l2"></span>Modéré</span><span><span class="dot l3"></span>Élevé</span><span><span class="dot l4"></span>Très élevé</span><span>Anneau extérieur : risque air + pollens · anneau intérieur : pluie</span></div>`;
+  const C = ctx(D), d0 = C.days[0], pk = curPk(), x = d0.periods[pk], H = new Date().getHours();
+  const hrs = d0.hours || [];
+  const air = Array.from({ length: 24 }, (_, h) => hrs[h]?.aqi != null ? aqiLv(hrs[h].aqi) : 0);
+  const pol = Array.from({ length: 24 }, (_, h) => Math.max(0, ...POL.map(([k, , th]) => polLevel(hrs[h]?.pol?.[k], th))));
+  const rain = Array.from({ length: 24 }, (_, h) => hrs[h]?.pluie ?? 0);
+  const P = (h, r, c = 200) => { const a = h * Math.PI / 12; return [c + r * Math.sin(a), c - r * Math.cos(a)]; };
+  const arc = (h0, h1, r, c = 200) => { const [x0, y0] = P(h0, r, c), [x1, y1] = P(h1, r, c); return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${h1 - h0 > 12 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; };
+  const rop = v => +(.12 + .88 * v / 100).toFixed(2);
+  // Les heures voisines de même niveau forment un seul arc
+  const ring = (vals, r, w, color, op) => { const out = []; let s = 0;
+    for (let h = 1; h <= 24; h++) if (h === 24 || color(vals[h]) !== color(vals[s]) || (op && Math.abs(op(vals[h]) - op(vals[s])) > .2))
+      { out.push(`<path d="${arc(s + .12, h - .12, r)}" fill="none" stroke="${color(vals[s])}" stroke-width="${w}" stroke-linecap="round" opacity="${op ? op(vals[s]) : 1}"/>`); s = h; }
+    return out.join(''); };
+  const dial = `<svg class="ring" viewBox="-22 -22 444 444" aria-hidden="true">${ring(air, 176, 16, v => COL[v])}${ring(pol, 152, 16, v => COL[v])}${ring(rain, 126, 9, () => RAIN, rop)}
+    <g id="hand"><line x1="200" y1="96" x2="200" y2="24" stroke="#e8edf2" stroke-width="2" opacity=".6"/><circle cx="200" cy="24" r="11" fill="#e8edf2" stroke="#07090d" stroke-width="4"/></g>
+    ${[0, 6, 12, 18].map(h => { const [tx, ty] = P(h, 196); return `<text x="${tx}" y="${ty + 5}" fill="#5c6874" font-size="14" text-anchor="middle" font-family="Jost">${h}h</text>`; }).join('')}</svg>`;
+  const at = C.atmo(0);
+  const airLv = at.atmo?.code ? ATMO_LV[at.atmo.code] : air[H], airTxt = at.atmo?.code ? ATMO_LIB[at.atmo.code] : aqiLib(hrs[H]?.aqi);
+  const polLv = at.pollens?.code ? POLA_LV[at.pollens.code] : pol[H], polTxt = at.pollens?.code ? POLA_LIB[at.pollens.code] : pol[H] ? LV[pol[H]] : 'Hors saison';
+  const kv = rows => `<div class="kv">${rows.map(([dot, k, v]) => `<span class="dot" style="${dot}"></span><span>${k}</span><span class="s">${v}</span>`).join('')}</div>`;
+  const T = tideInfo(D.tide);
+  let tide = '';
+  if (T) {
+    const deg = T.rising ? 180 + 180 * T.f : 180 * T.f, d0g = T.rising ? 180 : 0, [hx, hy] = P(deg / 15, 110, 125);
+    tide = `<div class="sec"><b>Marée</b> · ${esc(T.port)}</div>
+    <div class="tdial"><svg viewBox="0 0 250 250" aria-hidden="true"><circle cx="125" cy="125" r="110" fill="none" stroke="#141a21" stroke-width="12"/>
+      <path d="${arc(d0g / 15, Math.max(deg / 15, d0g / 15 + .01), 110, 125)}" fill="none" stroke="${RAIN}" stroke-width="12" stroke-linecap="round"/>
+      <circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="11" fill="#e8edf2" stroke="#07090d" stroke-width="4"/></svg>
+      <div class="tmid"><span>${T.rising ? 'Pleine' : 'Basse'} mer dans</span><b>${hdur(T.mins)}</b></div></div>
+    ${kv([[`background:${RAIN}`, 'Pleine mer', T.pm], [`background:${RAIN};opacity:.35`, 'Basse mer', T.bm], ['background:#8b97a3', 'Coefficient', '≈ ' + T.coef], ['background:#5bb8f0', 'Eau', T.eau]])}`;
+  }
+  el.innerHTML = `<div class="mob"><div class="hd"><span>${esc(D.city.nom)}</span><span>${longDate(d0.date)}</span></div>
+  <div class="dial">${dial}<div class="mid"><div class="clock" id="clk"></div><div class="now">${svg(x.code, 'night')}${n(x.tmax)}° · ${wx(x.code)[1].toLowerCase()}</div></div></div>
+  ${kv([[`background:${COL[airLv]}`, 'Qualité de l\'air', airTxt], [`background:${COL[polLv]}`, 'Pollens', polTxt],
+    [`background:${RAIN};opacity:${rop(rain[H])}`, 'Pluie', rain[H] + ' %'], ['background:#8b97a3', 'Rafales', x.rafale + ' km/h']])}
+  <div class="next">${[1, 2].map(di => { const dd = C.days[di], y = dd.periods.aprem; return `<div class="nx"><div class="d">${dayShort(dd.date, di)}</div><div class="row">${svg(y.code, 'night')}${n(y.tmax)}°</div><div class="bars">${PK.map(p => `<i style="background:${COL[Math.max(aqiLv(dd.periods[p].aqi), C.polMax(di, p))]}"></i>`).join('')}</div></div>`; }).join('')}</div>
+  ${tide}
+  <div class="legend"><span><span class="dot" style="background:${COL[1]}"></span>Bon</span><span><span class="dot" style="background:${COL[2]}"></span>Moyen</span><span><span class="dot" style="background:${COL[3]}"></span>Élevé</span><span><span class="dot" style="background:${COL[4]}"></span>Très élevé</span><span>Extérieur : air · milieu : pollens · intérieur : pluie</span></div></div>`;
   tick();
 }
 function tick() {
