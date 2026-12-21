@@ -23,6 +23,8 @@ const polLevel = (v, th) => v == null || v < th[0] ? 0 : v < th[1] ? 1 : v < th[
 const aqiIdx = v => v == null ? -1 : AQI.findIndex(a => v <= a[0]);
 const aqiLv = v => v == null ? 0 : [1, 1, 2, 3, 4, 5][aqiIdx(v)];
 const aqiLib = v => v == null ? 'Indisponible' : AQI[aqiIdx(v)][1];
+const LATIN = { ALNUS: 'aulne', AMBROSIA: 'ambroisie', ARTEMISI: 'armoise', ARTEMISIA: 'armoise', BETULA: 'bouleau', GRAMINEE: 'graminées', OLEA: 'olivier', CUPRESSACEAE: 'cyprès' };
+const latin = s => String(s).split(/\s+/).map(w => LATIN[w] || w.toLowerCase()).join(', ');
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const dt = (d, o) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', o);
 const longDate = d => cap(dt(d, { weekday: 'long', day: 'numeric', month: 'long' }));
@@ -90,7 +92,7 @@ function ciel(el, D) {
   <div class="strip">${slots}</div>
   <div class="reads">
    <div class="rd"><div class="k">Qualité de l'air aujourd'hui${at.atmo?.code ? ' · Atmo' : ''}</div><div class="val">${esc(airTxt)}</div>${sc(airLv, 5)}<p>Indice européen ${n(aq)} · particules fines ${n(Math.max(...PK.map(p => C.days[0].periods[p].pm25 ?? 0)))} µg/m³</p></div>
-   <div class="rd"><div class="k">Pollens aujourd'hui${polA ? ' · Atmo' : ''}</div><div class="val">${esc(polTxt)}</div>${sc(polLvl, 5)}<p>${polA && at.pollens.resp ? 'Responsable : ' + esc(at.pollens.resp) : pl ? top[0] + ' en tête' : 'Aucun pollen dans l\'air en ce moment'}</p></div>
+   <div class="rd"><div class="k">Pollens aujourd'hui${polA ? ' · Atmo' : ''}</div><div class="val">${esc(polTxt)}</div>${sc(polLvl, 5)}<p>${polA >= 3 && at.pollens.resp ? 'En cause : ' + esc(latin(at.pollens.resp)) : pl ? top[0] + ' en tête' : 'Aucun pollen dans l\'air en ce moment'}</p></div>
    <div class="rd"><div class="k">Demain</div><div class="val">${n(d1.tmax)}° · ${wx(d1.code)[1].toLowerCase()}</div>${sc(Math.max(aqiLv(d1.aqi), pl1), 5)}<p>Air ${aqiLib(d1.aqi).toLowerCase()}, pollens ${pl1 ? LV[pl1].toLowerCase() : 'absents'}</p></div>
   </div>`;
 }
