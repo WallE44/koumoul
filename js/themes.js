@@ -114,7 +114,7 @@ function ciel(el, D) {
   };
   const card = (k, o) => `<div class="rd"><div class="k">${k}</div><div class="val">${esc(o.txt)}</div>${sc(o.lv, 5)}<p>${esc(o.sub)}</p></div>`;
   const [a0, p0] = rd(0), [a1, p1] = rd(1);
-  el.innerHTML = `<div class="top"><div><div class="city">${esc(D.city.nom)} · ${longDate(C.days[0].date)}</div><div class="temp">${n(x.tmax)}°</div><div class="cond">${k[1]} · vent ${x.vent} km/h, rafales ${x.rafale}</div></div><div class="big">${svg(x.code, 'white')}</div></div>
+  el.innerHTML = `<div class="top"><div><div class="city">${esc(D.city.nom)} · ${longDate(C.days[0].date)}</div><div class="temp">${n(x.tmax)}°</div><div class="cond">${k[1]} · vent ${x.vent} km/h, rafales ${x.rafale} km/h</div></div><div class="big">${svg(x.code, 'white')}</div></div>
   <div class="strip">${slots}</div>
   <div class="reads">
    <div class="rg"><div class="rh">Aujourd'hui</div>${card('Qualité de l\'air', a0)}${card('Pollens', p0)}</div>
@@ -198,10 +198,10 @@ function classique(el, D) {
     ['l' + uvL, 'UV', ['', 'Faible', 'Modéré', 'Fort', 'Très fort'][uvL], 'Indice max ' + uv]
   ];
   el.innerHTML = `<header><div class="in"><h1>${esc(D.city.nom)} · air, pollens, météo</h1><p>Mis à jour le ${dt(d0.date, { weekday: 'long', day: 'numeric', month: 'long' })} à 7h00</p></div></header>
-  <main><div class="hero"><div class="now">${svg(p.code)}<div><div class="d">${PER[cur]} · ${wx(p.code)[1]}</div><div class="t">${n(p.tmax)}°</div><div class="d">Pluie ${p.pluie} % · vent ${p.vent} km/h, rafales ${p.rafale}</div></div></div>
+  <main><div class="hero"><div class="now">${svg(p.code)}<div><div class="d">${PER[cur]} · ${wx(p.code)[1]}</div><div class="t">${n(p.tmax)}°</div><div class="d">Pluie ${p.pluie} % · vent ${p.vent} km/h, rafales ${p.rafale} km/h</div></div></div>
   <div class="gauges">${gauges.map(([c, b, s, sm]) => `<div class="g ${c}"><b>${b}</b><strong>${esc(s)}</strong><small>${esc(sm)}</small></div>`).join('')}</div></div>
   <h2>Les trois prochains jours</h2><div class="days">${C.days.map((d, di) => `<div class="day"><h3>${di === 0 ? 'Aujourd\'hui, ' + dt(d.date, { weekday: 'long', day: 'numeric', month: 'long' }) : di === 1 ? 'Demain, ' + dt(d.date, { weekday: 'long', day: 'numeric', month: 'long' }) : longDate(d.date)}</h3><div class="row">` +
-    PK.map(k => { const x = d.periods[k], l = C.polMax(di, k); return `<div class="p"><div class="lab">${PER[k]}</div>${svg(x.code)}<div><div class="tp">${x.tmin === x.tmax ? n(x.tmax) : x.tmin + '–' + x.tmax}°</div><div class="w">${wx(x.code)[1]} · pluie ${x.pluie} %<br>vent ${x.vent} km/h, rafales ${x.rafale}</div></div><div class="pills"><span class="pill l${aqiLv(x.aqi)}">Air ${aqiLib(x.aqi).toLowerCase()}</span><span class="pill ${polCls(l)}">Pollens ${l ? LV[l].toLowerCase() : 'nuls'}</span></div></div>`; }).join('') + '</div></div>').join('')}</div>
+    PK.map(k => { const x = d.periods[k], l = C.polMax(di, k); return `<div class="p"><div class="lab">${PER[k]}</div>${svg(x.code)}<div><div class="tp">${x.tmin === x.tmax ? n(x.tmax) : x.tmin + '–' + x.tmax}°</div><div class="w">${wx(x.code)[1]} · pluie ${x.pluie} %<br>vent ${x.vent} km/h, rafales ${x.rafale} km/h</div></div><div class="pills"><span class="pill l${aqiLv(x.aqi)}">Air ${aqiLib(x.aqi).toLowerCase()}</span><span class="pill ${polCls(l)}">Pollens ${l ? LV[l].toLowerCase() : 'nuls'}</span></div></div>`; }).join('') + '</div></div>').join('')}</div>
   <section><h2>Détail des pollens</h2><div class="pol"><table><thead><tr><th>Pollen</th>${C.days.map((d, i) => `<th>${dayShort(d.date, i)}</th>`).join('')}</tr></thead><tbody>
   ${POL.map(([k, nm]) => `<tr><td><b>${nm}</b></td>` + C.days.map((d, di) => { const l = Math.max(...PK.map(pk => C.polLv(di, pk, k))); return `<td><span class="pill ${polCls(l)}">${LV[l]}</span></td>`; }).join('') + '</tr>').join('')}
   </tbody></table></div></section></main>`;
