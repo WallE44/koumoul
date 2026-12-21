@@ -10,7 +10,6 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
 let settings = Object.assign({ city: DEFAULT_CITY, theme: 'ciel', wake: false }, store.get('ap.settings', {}));
-let creds = store.get('ap.atmo.creds', {});
 let data = AP.loadCache();
 let lastTry = 0, busy = false;
 
@@ -53,7 +52,7 @@ async function refresh(manual) {
   busy = true; lastTry = Date.now();
   if (manual) status('Mise à jour…', true);
   try {
-    const res = await AP.refreshAll(settings.city, creds);
+    const res = await AP.refreshAll(settings.city);
     if (res.days) data = res;
     else data = { ...(data || {}), errors: res.errors };
   } catch (e) {
@@ -82,8 +81,9 @@ function updLast() {
 function fillSettings() {
   $('curCity').textContent = `${settings.city.nom} (${settings.city.cp || settings.city.insee})`;
   $('themes').innerHTML = Object.entries(THEMES).map(([k, t]) => `<label><input type="radio" name="theme" value="${k}"${k === settings.theme ? ' checked' : ''}> ${t.name}${k === 'ciel' ? ' (par défaut)' : ''}</label>`).join('');
-  $('atmoUser').value = creds.user || '';
-  $('atmoPass').value = creds.pass || '';
+  $('atmoMsg').textContent = data?.atmo
+    ? 'Indice ATMO et indice pollen d\'Air Breizh disponibles pour cette ville.'
+    : 'Pas d\'indice Atmo pour cette ville : seules les données Open-Meteo s\'affichent. Demandez à Claude d\'ajouter la ville au fichier villes.json.';
   $('wake').checked = !!settings.wake;
   $('citySearch').value = '';
   $('cityList').innerHTML = '';
@@ -122,27 +122,6 @@ $('citySearch').addEventListener('input', e => {
   }, 350);
 });
 
-function readCreds() {
-  creds = { user: $('atmoUser').value.trim(), pass: $('atmoPass').value };
-  if (creds.user && creds.pass) store.set('ap.atmo.creds', creds);
-  else { creds = {}; try { localStorage.removeItem('ap.atmo.creds'); localStorage.removeItem('ap.atmo.token'); } catch (e) {} }
-}
-$('atmoUser').addEventListener('change', readCreds);
-$('atmoPass').addEventListener('change', readCreds);
-$('atmoTest').addEventListener('click', async () => {
-  readCreds();
-  const m = $('atmoMsg');
-  if (!creds.user) { m.textContent = 'Saisissez d\'abord l\'identifiant et le mot de passe.'; return; }
-  m.textContent = 'Test en cours…';
-  try {
-    await AP.atmoToken(creds, true);
-    const r = await AP.fetchAtmo(settings.city, creds);
-    m.textContent = Object.keys(r).length ? 'Connexion réussie : les indices Atmo sont disponibles.' : 'Connexion réussie, mais aucun indice publié pour cette ville aujourd\'hui.';
-    refresh(true);
-  } catch (e) {
-    m.textContent = e.name === 'TypeError' ? 'Le serveur Atmo refuse l\'accès depuis le navigateur ou le réseau est coupé.' : 'Échec : ' + e.message + ' (identifiants incorrects ?)';
-  }
-});
 $('refreshNow').addEventListener('click', () => refresh(true));
 
 // ---- écran allumé ----

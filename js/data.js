@@ -1,7 +1,6 @@
 // Récupération, mise en forme et cache des données (Open-Meteo + Atmo France)
 const OM_AIR = 'https://air-quality-api.open-meteo.com/v1/air-quality';
 const OM_METEO = 'https://api.open-meteo.com/v1/forecast';
-const ATMO = 'https://admindata.atmo-france.org/api';
 const PK = ['matin', 'aprem', 'soir'];
 const HOURS = { matin: [7, 12], aprem: [13, 18], soir: [19, 23] };
 const POLLENS = ['grass', 'birch', 'alder', 'mugwort', 'ragweed'];
@@ -63,47 +62,12 @@ async function fetchOpenMeteo(city) {
   });
 }
 
-// ---- Atmo France (optionnel, identifiants saisis dans les réglages) ----
-const TOKEN_KEY = 'ap.atmo.token';
-async function atmoToken(creds, force = false) {
-  if (!force) {
-    try { const t = JSON.parse(localStorage.getItem(TOKEN_KEY)); if (t && t.exp > Date.now()) return t.token; } catch (e) {}
-  }
-  const r = await getJSON(`${ATMO}/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: creds.user, password: creds.pass }) });
-  if (!r.token) throw new Error('Connexion Atmo refusée');
-  try { localStorage.setItem(TOKEN_KEY, JSON.stringify({ token: r.token, exp: Date.now() + 50 * 60 * 1000 })); } catch (e) {}
-  return r.token;
-}
-async function atmoGet(path, creds) {
-  let token = await atmoToken(creds);
-  try { return await getJSON(`${ATMO}${path}`, { headers: { Authorization: 'Bearer ' + token } }); }
-  catch (e) {
-    if (!/HTTP 401|HTTP 403/.test(e.message)) throw e;
-    token = await atmoToken(creds, true);
-    return getJSON(`${ATMO}${path}`, { headers: { Authorization: 'Bearer ' + token } });
-  }
-}
-const feats = j => (j?.features || []).map(f => f.properties || {}).concat(Array.isArray(j) ? j : []);
-async function fetchAtmo(city, creds) {
-  const today = new Date(), yest = new Date(Date.now() - 864e5);
-  const dates = [ymd(today), ymd(yest)];
-  const out = {};
-  for (const kind of ['atmo', 'pollens']) {
-    for (const d of dates) {
-      let rows = [];
-      try { rows = feats(await atmoGet(`/v2/data/indices/${kind}?format=geojson&date=${d}&code_zone=${city.insee}`, creds)); } catch (e) { if (d === dates[0]) continue; throw e; }
-      for (const p of rows) {
-        const day = String(p.date_ech || '').slice(0, 10);
-        if (!day) continue;
-        out[day] ??= {};
-        if (out[day][kind]) continue; // garder la diffusion la plus récente
-        out[day][kind] = kind === 'atmo'
-          ? { code: +p.code_qual, lib: p.lib_qual }
-          : { code: +p.code_qual, lib: p.lib_qual, resp: p.pollen_resp, gram: +p.code_gram, boul: +p.code_boul, aul: +p.code_aul, arm: +p.code_arm, ambr: +p.code_ambr, oliv: +p.code_oliv };
-      }
-    }
-  }
-  return out;
+// ---- Atmo France ----
+// Le serveur Atmo refuse les appels venant d'un navigateur : un robot GitHub Actions
+// récupère les indices deux fois par jour et les dépose dans atmo.json, à côté de l'appli.
+async function fetchAtmo(city) {
+  const j = await getJSON('atmo.json?t=' + Date.now());
+  return j?.villes?.[city.insee] || null;
 }
 
 function loadCache() {
@@ -114,18 +78,16 @@ function saveCache(d) {
 }
 
 // Récupère tout ; en cas d'échec d'une source, garde l'ancienne valeur.
-async function refreshAll(city, creds) {
+async function refreshAll(city) {
   const old = loadCache();
   const sameCity = old && old.city?.insee === city.insee;
   const res = { city, fetched: Date.now(), days: sameCity ? old.days : null, atmo: sameCity ? old.atmo : null, errors: [] };
   try { res.days = await fetchOpenMeteo(city); res.omAt = Date.now(); }
   catch (e) { res.errors.push('Météo et air : ' + e.message); res.omAt = sameCity ? old.omAt : null; }
-  if (creds?.user && creds?.pass) {
-    try { res.atmo = await fetchAtmo(city, creds); res.atmoAt = Date.now(); }
-    catch (e) { res.errors.push('Atmo : ' + (e.name === 'TypeError' ? 'accès bloqué ou réseau indisponible' : e.message)); res.atmoAt = sameCity ? old.atmoAt : null; }
-  }
+  try { res.atmo = await fetchAtmo(city); res.atmoAt = res.atmo ? Date.now() : null; }
+  catch (e) { res.atmoAt = sameCity ? old.atmoAt : null; } // Atmo est facultatif : pas d'alerte
   if (res.days) saveCache(res);
   return res;
 }
 
-window.AP = { refreshAll, loadCache, fetchAtmo, atmoToken, PK, POLLENS, ymd };
+window.AP = { refreshAll, loadCache, PK, POLLENS, ymd };

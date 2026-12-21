@@ -1,0 +1,37 @@
+name: Indices Atmo
+
+on:
+  schedule:
+    # heures UTC : 6h15 et 14h45 à Paris en hiver (7h15 et 15h45 en été)
+    - cron: '15 5 * * *'
+    - cron: '45 13 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: atmo
+  cancel-in-progress: false
+
+jobs:
+  atmo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Récupérer les indices
+        env:
+          ATMO_USER: ${{ secrets.ATMO_USER }}
+          ATMO_PASS: ${{ secrets.ATMO_PASS }}
+        run: node scripts/atmo.mjs
+      - name: Enregistrer
+        run: |
+          git config user.name "koumoul-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add atmo.json
+          git diff --cached --quiet || git commit -m "Indices Atmo du $(TZ=Europe/Paris date +'%d/%m %Hh%M')"
+          git push
