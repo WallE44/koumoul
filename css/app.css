@@ -171,3 +171,8 @@ body{overflow-x:clip;font:16px/1.4 "Instrument Sans",system-ui,sans-serif;backgr
 .t-classique td .pill{min-width:88px;text-align:center}
 @media(max-width:760px){.t-classique .hero{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){.t-classique .row{grid-template-columns:minmax(0,1fr)}}
+
+/* légende des sources, en bas de chaque affichage */
+footer.src{font-size:13px;line-height:1.4;opacity:.75;padding:28px 0 0;max-width:1240px}
+.t-cadran footer.src{grid-column:1/-1;padding-top:0}
+.t-classique footer.src{margin:0 auto;padding:0 clamp(16px,3vw,32px) 24px;color:#4d6570;opacity:1}

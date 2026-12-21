@@ -37,7 +37,15 @@ function render() {
   const th = THEMES[settings.theme] || THEMES.ciel;
   v.className = 't-' + (THEMES[settings.theme] ? settings.theme : 'ciel');
   v.style.removeProperty('--sky');
-  try { th.render(v, { ...data, city: settings.city }); }
+  try {
+    th.render(v, { ...data, city: settings.city });
+    const f = document.createElement('footer');
+    f.className = 'src';
+    const hm = t => t ? new Date(t).toLocaleString('fr-FR', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '–';
+    f.textContent = 'Sources : météo Open-Meteo (modèles Météo-France), qualité de l\'air et pollens Copernicus CAMS via Open-Meteo, mis à jour ' + hm(data.omAt) + '.' +
+      (data.atmo ? ' Indices officiels : Atmo France et Air Breizh (licence ODbL).' : '');
+    v.append(f);
+  }
   catch (e) { console.error(e); v.innerHTML = '<p style="padding:120px 24px;text-align:center">Affichage impossible. Ouvrez les réglages et choisissez un autre affichage.</p>'; }
   // Données anciennes : on le dit
   const age = Date.now() - (data.omAt || 0);
