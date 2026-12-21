@@ -1,5 +1,5 @@
 // Garde l'appli disponible hors ligne. Les données météo sont gardées par l'appli elle-même.
-const CACHE = 'koumoul-v8';
+const CACHE = 'koumoul-v9';
 const SHELL = ['./', 'index.html', 'css/app.css?v=8', 'js/data.js?v=8', 'js/themes.js?v=8', 'js/app.js?v=8', 'manifest.webmanifest',  'icons/icon.svg', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -15,7 +15,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || !(sameOrigin || fonts) || u.pathname.endsWith('atmo.json') || u.pathname.includes('/videos/')) return; // données : toujours en direct
   // Réseau d'abord (pour recevoir les corrections), cache si hors ligne
   e.respondWith(
-    fetch(e.request, { cache: 'no-cache' }).then(r => {
+    (sameOrigin ? fetch(e.request.url, { cache: 'no-cache' }) : fetch(e.request)).then(r => {
       if (r.ok || r.type === 'opaque') { const c = r.clone(); caches.open(CACHE).then(cc => cc.put(e.request, c)); }
       return r;
     }).catch(() => caches.match(e.request).then(r => r || caches.match('index.html')))
