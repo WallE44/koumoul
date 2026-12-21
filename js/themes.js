@@ -102,19 +102,23 @@ function ciel(el, D) {
     return `<div class="slot"><div class="h">${PER[p]}</div>${svg(y.code, 'white')}<div class="t">${n(y.tmax)}°</div><div class="r"><i style="width:${y.pluie}%"></i></div><small>${y.pluie} % pluie</small></div>`;
   }).join('') + '</div></div>').join('');
   const sc = (lv, cnt) => '<div class="scale">' + [1, 2, 3, 4, 5].slice(0, cnt).map(i => `<span class="l${i}${i === lv ? ' on' : ''}"></span>`).join('') + '</div>';
-  const aq = C.aqiDay(0), at = C.atmo(0), pl = C.polDay(0), top = C.polTop(0);
-  const airTxt = at.atmo?.code ? ATMO_LIB[at.atmo.code] : aqiLib(aq);
-  const airLv = at.atmo?.code ? ATMO_LV[at.atmo.code] : aqiLv(aq);
-  const polA = at.pollens?.code;
-  const polTxt = polA ? POLA_LIB[polA] : pl ? LV[pl] : 'Hors saison';
-  const polLvl = polA ? POLA_LV[polA] : pl;
-  const d1 = C.days[1].periods.aprem, pl1 = C.polDay(1);
+  // Air et pollens d'un jour : indice officiel si disponible, sinon Open-Meteo
+  const rd = di => {
+    const at = C.atmo(di), aq = C.aqiDay(di), pl = C.polDay(di), top = C.polTop(di), polA = at.pollens?.code;
+    const pm = Math.max(...PK.map(p => C.days[di].periods[p].pm25 ?? 0));
+    const air = { txt: at.atmo?.code ? ATMO_LIB[at.atmo.code] : aqiLib(aq), lv: at.atmo?.code ? ATMO_LV[at.atmo.code] : aqiLv(aq), sub: `Particules fines : ${n(pm)} µg/m³` };
+    const pol = polA
+      ? { txt: POLA_LIB[polA], lv: POLA_LV[polA], sub: polA >= 3 && at.pollens.resp ? 'En cause : ' + latin(at.pollens.resp) : pl ? top[0] + ' en tête' : 'Aucun pollen à surveiller' }
+      : { txt: pl ? LV[pl] : 'Hors saison', lv: pl, sub: pl ? top[0] + ' en tête' : 'Aucun pollen prévu' };
+    return [air, pol];
+  };
+  const card = (k, o) => `<div class="rd"><div class="k">${k}</div><div class="val">${esc(o.txt)}</div>${sc(o.lv, 5)}<p>${esc(o.sub)}</p></div>`;
+  const [a0, p0] = rd(0), [a1, p1] = rd(1);
   el.innerHTML = `<div class="top"><div><div class="city">${esc(D.city.nom)} · ${longDate(C.days[0].date)}</div><div class="temp">${n(x.tmax)}°</div><div class="cond">${k[1]} · vent ${x.vent} km/h, rafales ${x.rafale}</div></div><div class="big">${svg(x.code, 'white')}</div></div>
   <div class="strip">${slots}</div>
   <div class="reads">
-   <div class="rd"><div class="k">Qualité de l'air aujourd'hui${at.atmo?.code ? ' · Atmo' : ''}</div><div class="val">${esc(airTxt)}</div>${sc(airLv, 5)}<p>Indice européen ${n(aq)} · particules fines ${n(Math.max(...PK.map(p => C.days[0].periods[p].pm25 ?? 0)))} µg/m³</p></div>
-   <div class="rd"><div class="k">Pollens aujourd'hui${polA ? ' · Atmo' : ''}</div><div class="val">${esc(polTxt)}</div>${sc(polLvl, 5)}<p>${polA >= 3 && at.pollens.resp ? 'En cause : ' + esc(latin(at.pollens.resp)) : pl ? top[0] + ' en tête' : 'Aucun pollen dans l\'air en ce moment'}</p></div>
-   <div class="rd"><div class="k">Demain</div><div class="val">${n(d1.tmax)}° · ${wx(d1.code)[1].toLowerCase()}</div>${sc(Math.max(aqiLv(d1.aqi), pl1), 5)}<p>Air ${aqiLib(d1.aqi).toLowerCase()}, pollens ${pl1 ? LV[pl1].toLowerCase() : 'absents'}</p></div>
+   <div class="rg"><div class="rh">Aujourd'hui</div>${card('Qualité de l\'air', a0)}${card('Pollens', p0)}</div>
+   <div class="rg"><div class="rh">Demain</div>${card('Qualité de l\'air', a1)}${card('Pollens', p1)}</div>
   </div>`;
 }
 
@@ -137,9 +141,9 @@ function tableau(el, D) {
   ${row('Rafales', (x, di, p, s) => `<td class="${s}">${x.rafale}<small> km/h</small></td>`)}
   ${grp('AIR')}
   ${row('Indice européen', (x, di, p, s) => lvCell(aqiLv(x.aqi), n(x.aqi), s))}
-  ${hasAtmo ? dayRow('Indice ATMO', a => `<td colspan="3" class="c sep l${ATMO_LV[a.atmo?.code || 0]}">${ATMO_LIB[a.atmo?.code || 0]}</td>`) : ''}
+  ${hasAtmo ? dayRow('Indice officiel', a => `<td colspan="3" class="c sep l${ATMO_LV[a.atmo?.code || 0]}">${ATMO_LIB[a.atmo?.code || 0]}</td>`) : ''}
   ${grp('POLLENS')}
-  ${hasAtmo ? dayRow('Indice Atmo', a => `<td colspan="3" class="c sep l${POLA_LV[a.pollens?.code || 0]}">${POLA_LIB[a.pollens?.code || 0]}</td>`) : ''}
+  ${hasAtmo ? dayRow('Indice officiel', a => `<td colspan="3" class="c sep l${POLA_LV[a.pollens?.code || 0]}">${POLA_LIB[a.pollens?.code || 0]}</td>`) : ''}
   ${POL.map(([k, nm]) => row(nm, (x, di, p, s) => { const l = C.polLv(di, p, k); return lvCell(l, l ? LV[l] : '–', s); })).join('')}
   </tbody></table></div>
   <div class="legend">${LV.map((l, i) => `<span class="l${i}">${l}</span>`).join('')}</div>`;
@@ -163,9 +167,9 @@ function cadran(el, D) {
   el.innerHTML = `<div class="dial">${ring}<div class="mid"><div class="clock" id="clk"></div><div class="date">${longDate(d0.date)}</div><div class="now">${svg(x.code, 'night')}${n(x.tmax)}° · ${wx(x.code)[1].toLowerCase()}</div></div></div>
   <div class="side"><h2>${esc(D.city.nom)}</h2><p class="alert">${msg}</p>
    <div class="kv"><span class="dot l${aqiLv(aq)}"></span><span>Qualité de l'air</span><span class="s">${aqiLib(aq)}</span>
-   ${at.atmo?.code ? `<span class="dot l${ATMO_LV[at.atmo.code]}"></span><span>Indice ATMO</span><span class="s">${ATMO_LIB[at.atmo.code]}</span>` : ''}
+   ${at.atmo?.code ? `<span class="dot l${ATMO_LV[at.atmo.code]}"></span><span>Air, indice officiel</span><span class="s">${ATMO_LIB[at.atmo.code]}</span>` : ''}
    <span class="dot l${pl}"></span><span>Pollens${pl ? ' · ' + C.polTop(0)[0].toLowerCase() : ''}</span><span class="s">${pl ? LV[pl] : 'Hors saison'}</span>
-   ${at.pollens?.code ? `<span class="dot l${POLA_LV[at.pollens.code]}"></span><span>Pollens Atmo</span><span class="s">${POLA_LIB[at.pollens.code]}</span>` : ''}
+   ${at.pollens?.code ? `<span class="dot l${POLA_LV[at.pollens.code]}"></span><span>Pollens, indice officiel</span><span class="s">${POLA_LIB[at.pollens.code]}</span>` : ''}
    <span class="dot" style="background:#3d8fd1;opacity:${.25 + x.pluie / 140}"></span><span>Pluie</span><span class="s">${x.pluie} %</span>
    <span class="dot" style="background:#8b97a3"></span><span>Rafales</span><span class="s">${x.rafale} km/h</span></div>
    <div class="next">${[1, 2].map(di => { const d = C.days[di], y = d.periods.aprem; return `<div class="nx"><div class="d">${dayShort(d.date, di)}</div><div class="row">${svg(y.code, 'night')}${n(y.tmax)}°</div><div class="bars">${PK.map(p => `<i style="background:${COL[risk(di, p)]}"></i>`).join('')}</div></div>`; }).join('')}</div>
@@ -189,7 +193,7 @@ function classique(el, D) {
   const uvL = uv < 3 ? 1 : uv < 6 ? 2 : uv < 8 ? 3 : 4;
   const polCls = l => 'l' + l;
   const gauges = [
-    [at.atmo?.code ? 'l' + ATMO_LV[at.atmo.code] : 'l' + aqiLv(aq), 'Qualité de l\'air', at.atmo?.code ? ATMO_LIB[at.atmo.code] : aqiLib(aq), at.atmo?.code ? 'Indice ATMO officiel' : 'Indice européen ' + n(aq)],
+    [at.atmo?.code ? 'l' + ATMO_LV[at.atmo.code] : 'l' + aqiLv(aq), 'Qualité de l\'air', at.atmo?.code ? ATMO_LIB[at.atmo.code] : aqiLib(aq), at.atmo?.code ? 'Indice officiel' : 'Indice européen ' + n(aq)],
     [at.pollens?.code ? 'l' + POLA_LV[at.pollens.code] : polCls(pl), 'Pollens', at.pollens?.code ? POLA_LIB[at.pollens.code] : pl ? LV[pl] : 'Hors saison', pl ? top[0] + ' en tête' : 'Aucun pollen mesuré'],
     ['l' + uvL, 'UV', ['', 'Faible', 'Modéré', 'Fort', 'Très fort'][uvL], 'Indice max ' + uv]
   ];
