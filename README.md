@@ -29,3 +29,7 @@ Le serveur Atmo n'accepte pas les appels directs depuis un navigateur. Le robot 
 - `js/app.js` : réglages, horaire de 7h00, écran allumé
 - `sw.js` : fonctionnement hors ligne
 - `scripts/atmo.mjs`, `villes.json` : récupération des indices Atmo
+
+## Publier une modification
+
+Augmenter le numéro `?v=` des fichiers CSS et JS dans `index.html` et dans `sw.js` (et le nom du cache `koumoul-vN`), pour que la tablette charge bien la nouvelle version.
