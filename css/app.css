@@ -70,27 +70,6 @@ body{overflow-x:clip;font:16px/1.4 "Instrument Sans",system-ui,sans-serif;backgr
 .t-ciel .scale span.on{opacity:1;outline:2px solid #fff;outline-offset:2px}
 .t-ciel .rd p{margin:10px 0 0;font-size:15px;opacity:.9}
 
-/* B : Tableau */
-.t-tableau{background:#fff;color:#0a0a0a;font-family:"Archivo",sans-serif;padding:80px clamp(14px,3vw,40px) 40px}
-.t-tableau header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 24px;border-bottom:6px solid #0a0a0a;padding-bottom:10px}
-.t-tableau h1{font:800 clamp(40px,7vw,84px)/.9 "Archivo",sans-serif;margin:0;letter-spacing:-.02em}
-.t-tableau header p{margin:0;font:500 18px "Archivo Narrow",sans-serif}
-.t-tableau .wrap{overflow-x:auto}
-.t-tableau table{border-collapse:collapse;width:100%;min-width:820px;font-family:"Archivo Narrow",sans-serif;margin-top:14px}
-.t-tableau th,.t-tableau td{padding:0;text-align:center;border-bottom:1px solid #0a0a0a}
-.t-tableau thead th{font:700 15px "Archivo Narrow",sans-serif;padding:6px 2px;vertical-align:bottom}
-.t-tableau thead tr:first-child th{font:800 22px "Archivo",sans-serif;text-align:left;padding:8px 8px 2px;border-bottom:0}
-.t-tableau .sep{border-left:3px solid #0a0a0a}
-.t-tableau tbody th{text-align:left;font:700 17px "Archivo Narrow",sans-serif;padding:0 10px 0 0;white-space:nowrap;width:1%}
-.t-tableau td{height:56px;font:700 24px "Archivo Narrow",sans-serif}
-.t-tableau td svg{width:44px;height:44px;vertical-align:middle}
-.t-tableau td.c{color:#fff;border-left:2px solid #fff}
-.t-tableau td.c.l0{background:#f0f0f0;color:#9a9a9a}
-.t-tableau td.c.l2{color:#111}
-.t-tableau .grp th{font:800 13px "Archivo",sans-serif;text-align:left;padding:16px 0 4px;border-bottom:3px solid #0a0a0a;letter-spacing:.02em}
-.t-tableau .legend{display:flex;flex-wrap:wrap;gap:4px;margin-top:16px;font:700 15px "Archivo Narrow",sans-serif}
-.t-tableau .legend span{padding:6px 12px;color:#fff}
-.t-tableau .legend .l0{color:#666}
 
 /* C : Cadran */
 .t-cadran{background:#07090d;color:#e8edf2;font-family:"Jost",sans-serif;padding:84px clamp(18px,4vw,56px) 40px}
@@ -132,8 +111,7 @@ body{overflow-x:clip;font:16px/1.4 "Instrument Sans",system-ui,sans-serif;backgr
 @keyframes fall{0%{transform:translateY(-3px);opacity:0}30%{opacity:1}100%{transform:translateY(6px);opacity:0}}
 @keyframes flash{0%,100%{opacity:0}5%,12%{opacity:1}8%{opacity:.2}}
 @media(prefers-reduced-motion:reduce){svg *{animation:none!important}.t-ciel{transition:none}}
-.t-tableau small{font-size:14px}
-.t-ciel,.t-tableau,.t-cadran{min-height:100vh}
+.t-ciel,.t-cadran{min-height:100vh}
 
 /* Classique */
 .t-classique{--sea:#0d3b4f;background:#f4f7f8;color:#0b2530;font:17px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;min-height:100vh}

@@ -1,4 +1,4 @@
-// Les quatre affichages : ciel (par défaut), tableau, cadran, classique
+// Les trois thèmes : ciel = Tablette (par défaut), cadran = Mobile, classique
 {
 const PK = ['matin', 'aprem', 'soir'];
 const PER = { matin: 'Matin', aprem: 'Après-midi', soir: 'Soir' };
@@ -159,33 +159,6 @@ function tideBlock(T) {
   </div></div></div>`;
 }
 
-// ---- B : Tableau ----
-function tableau(el, D) {
-  const C = ctx(D);
-  const head1 = '<tr><th></th>' + C.days.map((d, i) => `<th colspan="3" class="sep">${dayShort(d.date, i)} ${dt(d.date, { day: 'numeric' })}</th>`).join('') + '</tr>';
-  const head2 = '<tr><th></th>' + C.days.map(() => PK.map((p, j) => `<th${j === 0 ? ' class="sep"' : ''}>${PER[p]}</th>`).join('')).join('') + '</tr>';
-  const row = (lab, f) => `<tr><th>${lab}</th>` + C.days.map((d, di) => PK.map((p, j) => f(d.periods[p], di, p, j === 0 ? ' sep' : '')).join('')).join('') + '</tr>';
-  const dayRow = (lab, f) => `<tr><th>${lab}</th>` + C.days.map((d, di) => f(C.atmo(di), di)).join('') + '</tr>';
-  const lvCell = (lv, txt, s) => `<td class="c l${lv}${s}">${txt}</td>`;
-  const grp = t => `<tr class="grp"><th colspan="10">${t}</th></tr>`;
-  const hasAtmo = C.days.some((d, i) => C.atmo(i).atmo || C.atmo(i).pollens);
-  el.innerHTML = `<header><h1>${esc(D.city.nom)}</h1><p>Mis à jour ${dt(C.days[0].date, { weekday: 'long', day: 'numeric', month: 'long' })}, 7h00</p></header>
-  <div class="wrap"><table><thead>${head1}${head2}</thead><tbody>
-  ${grp('MÉTÉO')}
-  ${row('Ciel', (x, di, p, s) => `<td class="${s}">${svg(x.code)}</td>`)}
-  ${row('Température', (x, di, p, s) => `<td class="${s}">${n(x.tmax)}°</td>`)}
-  ${row('Pluie', (x, di, p, s) => `<td class="${s}">${x.pluie}<small> %</small></td>`)}
-  ${row('Rafales', (x, di, p, s) => `<td class="${s}">${x.rafale}<small> km/h</small></td>`)}
-  ${grp('AIR')}
-  ${row('Indice européen', (x, di, p, s) => lvCell(aqiLv(x.aqi), n(x.aqi), s))}
-  ${hasAtmo ? dayRow('Indice officiel', a => `<td colspan="3" class="c sep l${ATMO_LV[a.atmo?.code || 0]}">${ATMO_LIB[a.atmo?.code || 0]}</td>`) : ''}
-  ${grp('POLLENS')}
-  ${hasAtmo ? dayRow('Indice officiel', a => `<td colspan="3" class="c sep l${POLA_LV[a.pollens?.code || 0]}">${POLA_LIB[a.pollens?.code || 0]}</td>`) : ''}
-  ${POL.map(([k, nm]) => row(nm, (x, di, p, s) => { const l = C.polLv(di, p, k); return lvCell(l, l ? LV[l] : '–', s); })).join('')}
-  </tbody></table></div>
-  <div class="legend">${LV.map((l, i) => `<span class="l${i}">${l}</span>`).join('')}</div>`;
-}
-
 // ---- C : Cadran ----
 const COL = ['#2a323b', '#2fa84f', '#e3c800', '#f07d00', '#d92a1c', '#7d2380'];
 function cadran(el, D) {
@@ -245,9 +218,8 @@ function classique(el, D) {
 }
 
 window.THEMES = {
-  ciel: { name: 'Ciel', render: ciel },
-  tableau: { name: 'Tableau', render: tableau },
-  cadran: { name: 'Cadran', render: cadran },
+  ciel: { name: 'Tablette', render: ciel },
+  cadran: { name: 'Mobile', render: cadran },
   classique: { name: 'Classique', render: classique }
 };
 window.THEME_TICK = tick;

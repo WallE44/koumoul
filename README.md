@@ -9,7 +9,7 @@ Tableau de bord pour tablette : météo, qualité de l'air et pollens sur trois 
 - Application web installable (PWA), sans bibliothèque externe ni étape de construction.
 - Mise à jour chaque matin à 7h00, et rechargement complet à ce moment-là.
 - Les dernières données restent affichées si une source ou le réseau tombe.
-- Quatre affichages, à choisir dans les réglages (roue dentée) : Ciel (par défaut), Tableau, Cadran, Classique.
+- Trois thèmes, à choisir dans les réglages (roue dentée) : Tablette (par défaut), Mobile, Classique.
 
 ## Sources
 
