@@ -76,10 +76,11 @@ const SKY = { sun: 'linear-gradient(170deg,#1f7fd1,#5fb4ea 60%,#9fd6f5)', part: 
 function ciel(el, D) {
   const C = ctx(D), pk = curPk(), x = C.days[0].periods[pk], k = wx(x.code);
   el.style.setProperty('--sky', SKY[k[0]]);
-  const slots = C.days.flatMap((d, di) => PK.map(p => {
+  const TITRES = ['Aujourd\'hui', 'Demain', 'Après-demain'];
+  const slots = C.days.map((d, di) => `<div class="dgrp day${di}"><div class="dt">${TITRES[di]} <span>${dt(d.date, { weekday: 'long', day: 'numeric' })}</span></div><div class="slots">` + PK.map(p => {
     const y = d.periods[p];
-    return `<div class="slot day${di}"><div class="h">${di === 0 ? '' : dayShort(d.date, di).slice(0, 3) + '. '}${PER[p]}</div>${svg(y.code, 'white')}<div class="t">${n(y.tmax)}°</div><div class="r"><i style="width:${y.pluie}%"></i></div><small>${y.pluie} % pluie</small></div>`;
-  })).join('');
+    return `<div class="slot"><div class="h">${PER[p]}</div>${svg(y.code, 'white')}<div class="t">${n(y.tmax)}°</div><div class="r"><i style="width:${y.pluie}%"></i></div><small>${y.pluie} % pluie</small></div>`;
+  }).join('') + '</div></div>').join('');
   const sc = (lv, cnt) => '<div class="scale">' + [1, 2, 3, 4, 5].slice(0, cnt).map(i => `<span class="l${i}${i === lv ? ' on' : ''}"></span>`).join('') + '</div>';
   const aq = C.aqiDay(0), at = C.atmo(0), pl = C.polDay(0), top = C.polTop(0);
   const airTxt = at.atmo?.code ? ATMO_LIB[at.atmo.code] : aqiLib(aq);

@@ -1,5 +1,5 @@
 // Garde l'appli disponible hors ligne. Les données météo sont gardées par l'appli elle-même.
-const CACHE = 'koumoul-v1';
+const CACHE = 'koumoul-v2';
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/data.js', 'js/themes.js', 'js/app.js', 'manifest.webmanifest',  'icons/icon.svg', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

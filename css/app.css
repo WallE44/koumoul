@@ -44,10 +44,15 @@ body{overflow-x:clip;font:16px/1.4 "Instrument Sans",system-ui,sans-serif;backgr
 .t-ciel .temp{font-size:clamp(110px,20vw,220px);font-weight:400;line-height:.9;letter-spacing:-.04em}
 .t-ciel .cond{font-size:clamp(22px,3vw,32px)}
 .t-ciel .big svg{width:clamp(140px,22vw,260px);height:auto}
-.t-ciel .strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(96px,1fr);overflow-x:auto;margin-top:36px;border-top:1px solid rgba(255,255,255,.35);border-bottom:1px solid rgba(255,255,255,.35)}
-.t-ciel .slot{padding:14px 8px;text-align:center;border-left:1px solid rgba(255,255,255,.18)}
+.t-ciel .strip{display:grid;grid-template-columns:repeat(3,minmax(300px,1fr));overflow-x:auto;margin-top:36px;border-top:1px solid rgba(255,255,255,.35);border-bottom:1px solid rgba(255,255,255,.35)}
+.t-ciel .dgrp{border-left:2px solid rgba(255,255,255,.45)}
+.t-ciel .dgrp:first-child{border-left:0}
+.t-ciel .dgrp.day0{background:rgba(255,255,255,.08)}
+.t-ciel .dt{font-size:20px;font-weight:600;padding:12px 12px 0}
+.t-ciel .dt span{font-weight:400;font-size:15px;opacity:.8}
+.t-ciel .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.t-ciel .slot{padding:8px 6px 14px;text-align:center;border-left:1px solid rgba(255,255,255,.15)}
 .t-ciel .slot:first-child{border-left:0}
-.t-ciel .slot.day0{background:rgba(255,255,255,.08)}
 .t-ciel .slot .h{font-size:14px;opacity:.85;white-space:nowrap}
 .t-ciel .slot svg{width:52px;height:52px}
 .t-ciel .slot .t{font-size:24px;font-weight:500}
