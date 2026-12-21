@@ -76,6 +76,22 @@ const SKY = { sun: 'linear-gradient(170deg,#1f7fd1,#5fb4ea 60%,#9fd6f5)', part: 
 function ciel(el, D) {
   const C = ctx(D), pk = curPk(), x = C.days[0].periods[pk], k = wx(x.code);
   el.style.setProperty('--sky', SKY[k[0]]);
+  // Fond vidéo selon le temps (créé une seule fois, hors du rendu, pour ne pas redémarrer chaque minute)
+  const VID = { rain: 'videos/pluie.mp4', drizzle: 'videos/pluie.mp4', storm: 'videos/pluie.mp4' };
+  let bg = document.getElementById('bgv');
+  if (!bg) {
+    bg = document.createElement('div'); bg.id = 'bgv';
+    bg.innerHTML = '<video muted loop playsinline preload="auto"></video><div class="veil"></div>';
+    document.body.prepend(bg);
+  }
+  const v = bg.querySelector('video'), src = D.video === false ? null : VID[k[0]];
+  bg.hidden = !src;
+  if (!src) { v.pause(); v.removeAttribute('src'); v.load(); }
+  el.classList.toggle('has-vid', !!src);
+  if (src && !v.src.endsWith(src)) {
+    v.src = src;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) v.play().catch(() => {});
+  }
   const TITRES = ['Aujourd\'hui', 'Demain', 'Après-demain'];
   const slots = C.days.map((d, di) => `<div class="dgrp day${di}"><div class="dt">${TITRES[di]} <span>${dt(d.date, { weekday: 'long', day: 'numeric' })}</span></div><div class="slots">` + PK.map(p => {
     const y = d.periods[p];

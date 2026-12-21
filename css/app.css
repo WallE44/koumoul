@@ -176,3 +176,15 @@ body{overflow-x:clip;font:16px/1.4 "Instrument Sans",system-ui,sans-serif;backgr
 footer.src{font-size:13px;line-height:1.4;opacity:.75;padding:28px 0 0;max-width:1240px}
 .t-cadran footer.src{grid-column:1/-1;padding-top:0}
 .t-classique footer.src{margin:0 auto;padding:0 clamp(16px,3vw,32px) 24px;color:#4d6570;opacity:1}
+
+/* fond vidéo (style Ciel) */
+#bgv{position:fixed;inset:0;z-index:0;background:#1d2a36}
+#bgv[hidden]{display:none}
+#bgv video{width:100%;height:100%;object-fit:cover;display:block}
+#bgv .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,16,24,.25),rgba(8,16,24,.15) 40%,rgba(8,16,24,.6))}
+#view{position:relative;z-index:1}
+.t-ciel.has-vid{background:transparent}
+.t-ciel.has-vid .temp,.t-ciel.has-vid .cond,.t-ciel.has-vid .city{text-shadow:0 2px 18px rgba(0,0,0,.45)}
+.t-ciel.has-vid .strip{background:rgba(10,20,30,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:14px;border:1px solid rgba(255,255,255,.18)}
+.t-ciel.has-vid .dgrp.day0{background:rgba(255,255,255,.1)}
+.t-ciel.has-vid .big{display:none}

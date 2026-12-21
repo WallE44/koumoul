@@ -9,7 +9,7 @@ const store = {
   get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
-let settings = Object.assign({ city: DEFAULT_CITY, theme: 'ciel', wake: false }, store.get('ap.settings', {}));
+let settings = Object.assign({ city: DEFAULT_CITY, theme: 'ciel', wake: false, video: true }, store.get('ap.settings', {}));
 let data = AP.loadCache();
 let lastTry = 0, busy = false;
 
@@ -38,12 +38,15 @@ function render() {
   v.className = 't-' + (THEMES[settings.theme] ? settings.theme : 'ciel');
   v.style.removeProperty('--sky');
   try {
-    th.render(v, { ...data, city: settings.city });
+    const bgv = $('bgv');
+    if (bgv && settings.theme !== 'ciel') { bgv.hidden = true; bgv.querySelector('video').pause(); }
+    th.render(v, { ...data, city: settings.city, video: settings.video });
     const f = document.createElement('footer');
     f.className = 'src';
     const hm = t => t ? new Date(t).toLocaleString('fr-FR', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '–';
     f.textContent = 'Sources : météo Open-Meteo (modèles Météo-France), qualité de l\'air et pollens Copernicus CAMS via Open-Meteo, mis à jour ' + hm(data.omAt) + '.' +
-      (data.atmo ? ' Indices officiels : Atmo France et Air Breizh (licence ODbL).' : '');
+      (data.atmo ? ' Indices officiels : Atmo France et Air Breizh (licence ODbL).' : '') +
+      (v.classList.contains('has-vid') ? ' Vidéo : Pixabay.' : '');
     v.append(f);
   }
   catch (e) { console.error(e); v.innerHTML = '<p style="padding:120px 24px;text-align:center">Affichage impossible. Ouvrez les réglages et choisissez un autre affichage.</p>'; }
@@ -93,6 +96,7 @@ function fillSettings() {
     ? 'Indice ATMO et indice pollen d\'Air Breizh disponibles pour cette ville.'
     : 'Pas d\'indice Atmo pour cette ville : seules les données Open-Meteo s\'affichent. Demandez à Claude d\'ajouter la ville au fichier villes.json.';
   $('wake').checked = !!settings.wake;
+  $('video').checked = settings.video !== false;
   $('citySearch').value = '';
   $('cityList').innerHTML = '';
   updLast();
@@ -102,6 +106,7 @@ function save() { store.set('ap.settings', settings); }
 $('gear').addEventListener('click', () => { fillSettings(); $('dlg').showModal(); });
 $('themes').addEventListener('change', e => { settings.theme = e.target.value; save(); render(); });
 $('wake').addEventListener('change', e => { settings.wake = e.target.checked; save(); wake(); });
+$('video').addEventListener('change', e => { settings.video = e.target.checked; save(); render(); });
 
 let searchT;
 $('citySearch').addEventListener('input', e => {
