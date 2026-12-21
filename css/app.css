@@ -214,3 +214,19 @@ footer.src{font-size:13px;line-height:1.4;opacity:.75;padding:28px 0 0;max-width
 .t-ciel .ts .v{font-size:22px;font-weight:500;white-space:nowrap}
 @media(max-width:1020px){.t-ciel .top{grid-template-columns:minmax(0,1fr) auto}.t-ciel .tide{grid-column:1/-1;grid-row:2;justify-self:start}}
 @media(max-width:560px){.t-ciel .tin{grid-template-columns:150px minmax(0,1fr)}}
+/* Ciel compact (tablette) : moins d'espace en haut, tout tient sur un écran paysage */
+.t-ciel{padding-top:20px;padding-bottom:20px}
+.t-ciel .top{padding-right:64px;align-items:center}
+.t-ciel .temp{font-size:clamp(96px,14vw,170px)}
+.t-ciel .cond{font-size:clamp(20px,2.4vw,28px)}
+.t-ciel .strip{margin-top:20px}
+.t-ciel .dt{padding-top:8px}
+.t-ciel .slot{padding:4px 6px 10px}
+.t-ciel .slot svg{width:44px;height:44px}
+.t-ciel .slot .r{margin:6px 12px 3px}
+.t-ciel .reads{margin-top:20px}
+.t-ciel .rd .val{font-size:26px;margin:0 0 8px}
+.t-ciel .rd p{margin-top:6px}
+.t-ciel .tin{grid-template-columns:170px 240px}
+.t-ciel footer.src{padding-top:16px}
+@media(max-width:1020px){.t-ciel .top{padding-right:0}.t-ciel .city{padding-right:56px}}
