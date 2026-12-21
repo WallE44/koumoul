@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Koumoul</title>
+<meta name="description" content="Tableau de bord pour tablette : météo, qualité de l'air et pollens sur trois jours.">
+<meta name="theme-color" content="#2c3d50">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Koumoul">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Archivo+Narrow:wght@500;700&family=Archivo:wght@400;800&family=Jost:wght@300;400;500&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<section id="view" aria-live="polite"></section>
+
+<button id="gear" type="button" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+<div id="status" role="status"></div>
+
+<dialog id="dlg">
+<form method="dialog" id="form">
+  <h2>Réglages</h2>
+
+  <div>
+    <h3>Ville</h3>
+    <p class="note">Actuellement : <span class="cur" id="curCity"></span></p>
+    <label for="citySearch">Chercher une ville ou un code postal</label>
+    <input id="citySearch" type="search" autocomplete="off" placeholder="Lannilis ou 29870">
+    <ul id="cityList"></ul>
+  </div>
+
+  <div>
+    <h3>Affichage</h3>
+    <div class="themes" id="themes"></div>
+  </div>
+
+  <div>
+    <h3>Écran</h3>
+    <div class="themes"><label><input type="checkbox" id="wake"> Garder l'écran allumé</label></div>
+    <p class="note">Évite la mise en veille tant que l'appli est ouverte.</p>
+  </div>
+
+  <div>
+    <h3>Compte Atmo France (facultatif)</h3>
+    <div class="row">
+      <div><label for="atmoUser">Identifiant</label><input id="atmoUser" autocomplete="username"></div>
+      <div><label for="atmoPass">Mot de passe</label><input id="atmoPass" type="password" autocomplete="current-password"></div>
+    </div>
+    <p class="note" id="atmoMsg">Ajoute l'indice ATMO officiel et l'indice pollen d'Air Breizh. Les identifiants restent sur cette tablette.</p>
+    <div class="act" style="justify-content:flex-start;margin-top:8px"><button type="button" class="b" id="atmoTest">Tester la connexion</button></div>
+  </div>
+
+  <p class="note" id="lastUpd"></p>
+  <div class="act">
+    <button type="button" class="b" id="refreshNow">Mettre à jour maintenant</button>
+    <button type="submit" class="b main" id="close">Fermer</button>
+  </div>
+</form>
+</dialog>
+
+<script src="js/data.js"></script>
+<script src="js/themes.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
