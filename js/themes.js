@@ -77,14 +77,18 @@ function ciel(el, D) {
   const C = ctx(D), pk = curPk(), x = C.days[0].periods[pk], k = wx(x.code);
   el.style.setProperty('--sky', SKY[k[0]]);
   // Fond vidéo selon le temps (créé une seule fois, hors du rendu, pour ne pas redémarrer chaque minute)
-  const VID = { rain: 'videos/pluie.mp4', drizzle: 'videos/pluie.mp4', storm: 'videos/pluie.mp4' };
+  // Vidéos Pixabay ; « tempête » prend le dessus quand les rafales dépassent 80 km/h
+  const VID = { sun: 'soleil', part: 'soleil', cloud: 'nuages', fog: 'brouillard', drizzle: 'pluie', rain: 'pluie', snow: 'neige', storm: 'orage' };
+  const vk = x.rafale >= 80 && k[0] !== 'storm' ? 'tempete' : VID[k[0]];
   let bg = document.getElementById('bgv');
   if (!bg) {
     bg = document.createElement('div'); bg.id = 'bgv';
     bg.innerHTML = '<video muted loop playsinline preload="auto"></video><div class="veil"></div>';
     document.body.prepend(bg);
   }
-  const v = bg.querySelector('video'), src = D.video === false ? null : VID[k[0]];
+  const v = bg.querySelector('video'), src = D.video === false || !vk ? null : 'videos/' + vk + '.mp4';
+  bg.className = 'v-' + vk;
+  bg.style.setProperty('--sky', SKY[k[0]]);
   bg.hidden = !src;
   if (!src) { v.pause(); v.removeAttribute('src'); v.load(); }
   el.classList.toggle('has-vid', !!src);

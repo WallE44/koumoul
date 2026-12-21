@@ -188,3 +188,10 @@ footer.src{font-size:13px;line-height:1.4;opacity:.75;padding:28px 0 0;max-width
 .t-ciel.has-vid .strip{background:rgba(10,20,30,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:14px;border:1px solid rgba(255,255,255,.18)}
 .t-ciel.has-vid .dgrp.day0{background:rgba(255,255,255,.1)}
 .t-ciel.has-vid .big{display:none}
+
+/* réglages par vidéo : voile plus fort sur les vidéos claires, neige en surimpression */
+#bgv.v-soleil .veil,#bgv.v-brouillard .veil{background:linear-gradient(180deg,rgba(8,20,40,.45),rgba(8,20,40,.3) 40%,rgba(8,20,40,.7))}
+#bgv.v-nuages .veil{background:linear-gradient(180deg,rgba(8,16,24,.4),rgba(8,16,24,.25) 40%,rgba(8,16,24,.65))}
+#bgv.v-neige{background:var(--sky)}
+#bgv.v-neige video{mix-blend-mode:screen}
+#bgv.v-orage .veil{background:linear-gradient(180deg,rgba(8,16,24,0),rgba(8,16,24,.35))}
