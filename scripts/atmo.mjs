@@ -25,11 +25,14 @@ for (const v of villes) {
   const res = {};
   for (const kind of ['atmo', 'pollens']) {
     for (const d of dates) {
-      const r = await fetch(`${API}/v2/data/indices/${kind}?format=geojson&date=${d}&code_zone=${v.insee}`, { headers: H });
-      if (!r.ok) { console.warn(kind, v.insee, d, 'HTTP', r.status); continue; }
-      const raw = await r.json();
-      const list = rows(raw);
-      if (!list.length) console.log('  réponse vide :', JSON.stringify(raw).slice(0, 300));
+      // Indice par commune ; en Bretagne l'indice ATMO peut n'être publié qu'à l'échelle de l'intercommunalité
+      let list = [];
+      for (const zone of [v.insee, v.epci].filter(Boolean)) {
+        const r = await fetch(`${API}/v2/data/indices/${kind}?format=geojson&date=${d}&code_zone=${zone}`, { headers: H });
+        if (!r.ok) { console.warn(kind, zone, d, 'HTTP', r.status); continue; }
+        list = rows(await r.json());
+        if (list.length) { if (zone !== v.insee) console.log('  (intercommunalité', zone + ')'); break; }
+      }
       console.log(kind, v.nom, d, list.length, 'ligne(s)');
       for (const p of list) {
         const day = String(p.date_ech || '').slice(0, 10);
