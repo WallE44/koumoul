@@ -123,7 +123,7 @@ function ciel(el, D) {
 }
 
 
-// ---- Marée (style Ciel) : horloge dans le sens horaire, pleine mer en haut ----
+// ---- Marée (style Ciel) : anneau dans le sens horaire, pleine mer en haut ----
 function tideBlock(T) {
   if (!T || !T.h?.length) return '';
   const now = Date.now();
@@ -133,12 +133,10 @@ function tideBlock(T) {
   const nextPM = ext.find(e => e.t > now && e.k === 'PM'), nextBM = ext.find(e => e.t > now && e.k === 'BM');
   const rising = next.k === 'PM';
   const f = Math.max(0, Math.min(1, (now - prev.t) / (next.t - prev.t)));
-  // Sens horaire depuis le haut : pleine mer (0°) → descend à droite → basse mer (180°) → monte à gauche
-  const ang = (rising ? 180 + 180 * f : 180 * f) * Math.PI / 180;
-  const hx = 150 + 100 * Math.sin(ang), hy = 150 - 100 * Math.cos(ang);
-  const i = Math.max(0, Math.min(T.h.length - 1, Math.round((now - T.t0) / T.step)));
-  const range = Math.abs(next.h - prev.h) || 1;
-  const pct = Math.max(0, Math.min(1, ((T.h[i] ?? prev.h) - Math.min(prev.h, next.h)) / range));
+  // Sens horaire depuis le haut : pleine mer (0°), basse mer (180°). L'arc part de la dernière marée.
+  const deg = rising ? 180 + 180 * f : 180 * f, d0 = rising ? 180 : 0;
+  const pt = a => [150 + 112 * Math.sin(a * Math.PI / 180), 150 - 112 * Math.cos(a * Math.PI / 180)];
+  const [x0, y0] = pt(d0), [x1, y1] = pt(deg);
   const coef = Math.round(Math.abs(next.h - prev.h) / 6.1 * 100);
   const hm = t => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', 'h');
   const dayOf = t => { const d = new Date(t), td = new Date(); return d.toDateString() === td.toDateString() ? '' : 'demain '; };
@@ -146,20 +144,16 @@ function tideBlock(T) {
   const hours = Object.keys(T.sst).map(Number);
   const hk = hours.reduce((b, k) => Math.abs(k - now) < Math.abs(b - now) ? k : b, hours[0]);
   const sst = T.sst[hk];
-  const lvl = 268 - pct * 236;
-  const ticks = Array.from({ length: 12 }, (_, k) => { const r = k * Math.PI / 6; return `<line x1="${150 + 118 * Math.sin(r)}" y1="${150 - 118 * Math.cos(r)}" x2="${150 + 128 * Math.sin(r)}" y2="${150 - 128 * Math.cos(r)}"/>`; }).join('');
-  const clock = `<svg class="tclock" viewBox="-64 0 428 300" aria-hidden="true"><defs><clipPath id="tcc"><circle cx="150" cy="150" r="128"/></clipPath></defs>
-   <circle cx="150" cy="150" r="128" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.45)" stroke-width="2"/>
-   <rect x="0" y="${lvl}" width="300" height="300" fill="rgba(91,184,240,.38)" clip-path="url(#tcc)"/>
-   <g stroke="rgba(255,255,255,.55)" stroke-width="2">${ticks}</g>
-   <text x="150" y="46" text-anchor="middle" fill="#fff" font-size="20" font-weight="600">Pleine mer</text>
-   <text x="150" y="266" text-anchor="middle" fill="#fff" font-size="20" font-weight="600">Basse mer</text>
-   <text x="362" y="157" text-anchor="end" fill="#fff" font-size="21">descend</text>
-   <text x="-62" y="157" fill="#fff" font-size="21">monte</text>
-   <line x1="150" y1="150" x2="${hx}" y2="${hy}" stroke="#ffc83d" stroke-width="6" stroke-linecap="round"/><circle cx="150" cy="150" r="9" fill="#ffc83d"/></svg>`;
+  const clock = `<svg class="tclock" viewBox="0 0 300 300" aria-hidden="true">
+   <circle cx="150" cy="150" r="112" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="12"/>
+   <path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A112 112 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" fill="none" stroke="#ffc83d" stroke-width="12" stroke-linecap="round"/>
+   <circle cx="150" cy="38" r="3" fill="rgba(255,255,255,.8)"/><circle cx="150" cy="262" r="3" fill="rgba(255,255,255,.8)"/>
+   <circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="13" fill="#fff" stroke="#ffc83d" stroke-width="4"/>
+   <text x="150" y="136" text-anchor="middle" fill="rgba(255,255,255,.85)" font-size="22">${rising ? 'Pleine' : 'Basse'} mer dans</text>
+   <text x="150" y="182" text-anchor="middle" fill="#fff" font-size="46" font-weight="500">${mins < 60 ? mins + ' min' : Math.floor(mins / 60) + 'h' + String(mins % 60).padStart(2, '0')}</text></svg>`;
   const stat = (k, v) => `<div class="ts"><div class="k">${k}</div><div class="v">${v}</div></div>`;
   return `<div class="tide"><div class="rh">Marée · ${esc(T.port)}</div><div class="tin">${clock}<div class="tst">
-   <div class="tnow"><b>${rising ? 'Montante' : 'Descendante'}</b><span>${rising ? 'Pleine' : 'Basse'} mer dans ${Math.floor(mins / 60)}h${String(mins % 60).padStart(2, '0')}</span></div>
+   <div class="tnow"><b>${rising ? 'Montante' : 'Descendante'}</b></div>
    ${stat('Pleine mer', nextPM ? dayOf(nextPM.t) + hm(nextPM.t) : '–')}${stat('Basse mer', nextBM ? dayOf(nextBM.t) + hm(nextBM.t) : '–')}
    ${stat('Coefficient', '≈ ' + coef)}${stat('Eau', sst != null ? String(Math.round(sst * 10) / 10).replace('.', ',') + ' °C' : '–')}
   </div></div></div>`;
