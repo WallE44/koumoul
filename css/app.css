@@ -219,12 +219,12 @@ footer.src{font-size:13px;line-height:1.4;opacity:.75;padding:28px 0 0;max-width
 .t-ciel .top{padding-right:64px;align-items:center}
 .t-ciel .temp{font-size:clamp(96px,14vw,170px)}
 .t-ciel .cond{font-size:clamp(20px,2.4vw,28px)}
-.t-ciel .strip{margin-top:20px}
+.t-ciel .strip{margin-top:40px}
 .t-ciel .dt{padding-top:8px}
 .t-ciel .slot{padding:4px 6px 10px}
 .t-ciel .slot svg{width:44px;height:44px}
 .t-ciel .slot .r{margin:6px 12px 3px}
-.t-ciel .reads{margin-top:20px}
+.t-ciel .reads{margin-top:40px}
 .t-ciel .rd .val{font-size:26px;margin:0 0 8px}
 .t-ciel .rd p{margin-top:6px}
 .t-ciel .tin{grid-template-columns:170px 240px}
