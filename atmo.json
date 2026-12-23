@@ -1,25 +1,8 @@
 {
- "maj": "2026-12-22T20:01:36.243Z",
+ "maj": "2026-12-23T12:22:13.980Z",
  "source": "Atmo France et les Associations agréées de surveillance de la qualité de l'air (ODbL)",
  "villes": {
   "29117": {
-   "2026-12-22": {
-    "atmo": {
-     "code": 2,
-     "lib": "Moyen"
-    },
-    "pollens": {
-     "code": 1,
-     "lib": "Très faible",
-     "resp": "ALNUS AMBROSIA ARTEMISI BETULA GRAMINEE OLEA",
-     "gram": 1,
-     "boul": 1,
-     "aul": 1,
-     "arm": 1,
-     "ambr": 1,
-     "oliv": 1
-    }
-   },
    "2026-12-23": {
     "atmo": {
      "code": 3,
@@ -38,6 +21,19 @@
     }
    },
    "2026-12-24": {
+    "pollens": {
+     "code": 1,
+     "lib": "Très faible",
+     "resp": "ALNUS AMBROSIA ARTEMISI BETULA GRAMINEE OLEA",
+     "gram": 1,
+     "boul": 1,
+     "aul": 1,
+     "arm": 1,
+     "ambr": 1,
+     "oliv": 1
+    }
+   },
+   "2026-12-25": {
     "pollens": {
      "code": 1,
      "lib": "Très faible",
