@@ -1,12 +1,12 @@
 {
- "maj": "2026-12-28T14:22:50.115Z",
+ "maj": "2026-12-28T23:31:01.285Z",
  "source": "Atmo France et les Associations agréées de surveillance de la qualité de l'air (ODbL)",
  "villes": {
   "29117": {
-   "2026-12-28": {
+   "2026-12-29": {
     "atmo": {
-     "code": 3,
-     "lib": "Dégradé"
+     "code": 2,
+     "lib": "Moyen"
     },
     "pollens": {
      "code": 1,
@@ -20,10 +20,10 @@
      "oliv": 1
     }
    },
-   "2026-12-29": {
+   "2026-12-28": {
     "atmo": {
-     "code": 2,
-     "lib": "Moyen"
+     "code": 3,
+     "lib": "Dégradé"
     },
     "pollens": {
      "code": 1,
