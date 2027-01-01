@@ -139,7 +139,6 @@ function tideBlock(T) {
   const [x0, y0] = pt(d0), [x1, y1] = pt(deg);
   const coef = Math.round(Math.abs(next.h - prev.h) / 6.1 * 100);
   const hm = t => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', 'h');
-  const dayOf = t => { const d = new Date(t), td = new Date(); return d.toDateString() === td.toDateString() ? '' : 'demain '; };
   const mins = Math.max(0, Math.round((next.t - now) / 60000));
   const hours = Object.keys(T.sst).map(Number);
   const hk = hours.reduce((b, k) => Math.abs(k - now) < Math.abs(b - now) ? k : b, hours[0]);
@@ -154,7 +153,7 @@ function tideBlock(T) {
   const stat = (k, v) => `<div class="ts"><div class="k">${k}</div><div class="v">${v}</div></div>`;
   return `<div class="tide"><div class="rh">Marée · ${esc(T.port)}</div><div class="tin">${clock}<div class="tst">
    <div class="tnow"><b>${rising ? 'Montante' : 'Descendante'}</b></div>
-   ${stat('Pleine mer', nextPM ? dayOf(nextPM.t) + hm(nextPM.t) : '–')}${stat('Basse mer', nextBM ? dayOf(nextBM.t) + hm(nextBM.t) : '–')}
+   ${stat('Pleine mer', nextPM ? hm(nextPM.t) : '–')}${stat('Basse mer', nextBM ? hm(nextBM.t) : '–')}
    ${stat('Coefficient', '≈ ' + coef)}${stat('Eau', sst != null ? String(Math.round(sst * 10) / 10).replace('.', ',') + ' °C' : '–')}
   </div></div></div>`;
 }
@@ -169,13 +168,12 @@ function tideInfo(T) {
   const prev = [...ext].reverse().find(e => e.t <= now), next = ext.find(e => e.t > now);
   if (!prev || !next) return null;
   const hm = t => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', 'h');
-  const when = t => (new Date(t).toDateString() === new Date().toDateString() ? '' : 'demain ') + hm(t);
   const hours = Object.keys(T.sst || {}).map(Number);
   const hk = hours.reduce((b, k) => Math.abs(k - now) < Math.abs(b - now) ? k : b, hours[0]);
   const sst = hk != null ? T.sst[hk] : null;
   const pm = ext.find(e => e.t > now && e.k === 'PM'), bm = ext.find(e => e.t > now && e.k === 'BM');
   return { port: T.port, rising: next.k === 'PM', f: Math.max(0, Math.min(1, (now - prev.t) / (next.t - prev.t))),
-    mins: Math.max(0, Math.round((next.t - now) / 60000)), pm: pm ? when(pm.t) : '–', bm: bm ? when(bm.t) : '–',
+    mins: Math.max(0, Math.round((next.t - now) / 60000)), pm: pm ? hm(pm.t) : '–', bm: bm ? hm(bm.t) : '–',
     coef: Math.round(Math.abs(next.h - prev.h) / 6.1 * 100), eau: sst != null ? String(Math.round(sst * 10) / 10).replace('.', ',') + ' °C' : '–' };
 }
 function cadran(el, D) {

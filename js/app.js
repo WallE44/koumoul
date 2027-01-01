@@ -73,6 +73,7 @@ async function refresh(manual) {
     busy = false;
     render();
     updLast();
+    updAtmo();
   }
 }
 
@@ -90,12 +91,17 @@ function updLast() {
   if (data?.atmoAt) p.push('Atmo : ' + new Date(data.atmoAt).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }));
   $('lastUpd').textContent = p.length ? 'Dernière mise à jour. ' + p.join(' · ') : '';
 }
+function updAtmo() {
+  // Pendant un changement de ville, les données en mémoire sont encore celles de l'ancienne
+  $('atmoMsg').textContent = data?.city?.insee !== settings.city.insee ? ''
+    : data.atmo
+    ? 'Indice ATMO et indice pollen d\'Air Breizh disponibles pour cette ville.'
+    : 'Pas d\'indice Atmo pour cette ville : seules les données Open-Meteo s\'affichent. Demandez à Claude d\'ajouter la ville au fichier villes.json.';
+}
 function fillSettings() {
   $('curCity').textContent = `${settings.city.nom} (${settings.city.cp || settings.city.insee})`;
   $('themes').innerHTML = Object.entries(THEMES).map(([k, t]) => `<label><input type="radio" name="theme" value="${k}"${k === settings.theme ? ' checked' : ''}> ${t.name}${k === 'ciel' ? ' (par défaut)' : ''}</label>`).join('');
-  $('atmoMsg').textContent = data?.atmo
-    ? 'Indice ATMO et indice pollen d\'Air Breizh disponibles pour cette ville.'
-    : 'Pas d\'indice Atmo pour cette ville : seules les données Open-Meteo s\'affichent. Demandez à Claude d\'ajouter la ville au fichier villes.json.';
+  updAtmo();
   $('wake').checked = !!settings.wake;
   $('video').checked = settings.video !== false;
   $('citySearch').value = '';
